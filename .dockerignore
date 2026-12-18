@@ -9,7 +9,7 @@ htmlcov/
 .claude/
 .git/
 .gitignore
-data/
 state/
 logs/
 tests/
+docs/

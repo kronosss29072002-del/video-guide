@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiBot — OptiSigns Support Assistant</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --panel: #ffffff;
+    --ink: #1c2430;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --accent: #2563eb;
+    --accent-soft: #e8eefc;
+    --user-bubble: #e8eefc;
+    --bot-bubble: #f8fafc;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .app {
+    width: 100%;
+    max-width: 860px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(20, 30, 60, .12);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    background: #0f172a;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  header .badge {
+    margin-left: auto;
+    font-weight: 500;
+    font-size: 12px;
+    background: #1e293b;
+    color: #cbd5e1;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 24px 8px;
+  }
+  .msg { display: flex; gap: 12px; margin-bottom: 18px; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 10px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #fff; background: var(--accent);
+  }
+  .msg.user .avatar { background: #64748b; }
+  .bubble {
+    padding: 12px 16px; border-radius: var(--radius); max-width: 680px;
+    font-size: 15px; line-height: 1.55; overflow-wrap: anywhere;
+  }
+  .msg.user .bubble { background: var(--user-bubble); }
+  .msg.bot .bubble { background: var(--bot-bubble); border: 1px solid var(--line); }
+  .bubble p { margin: 8px 0; }
+  .bubble ul, .bubble ol { margin: 8px 0; padding-left: 20px; }
+  .bubble li { margin: 5px 0; }
+  .bubble a { color: #1d4ed8; }
+  .bubble code {
+    background: #eef2f7; padding: 1px 5px; border-radius: 5px;
+    font-size: 13px;
+  }
+  .citations {
+    margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;
+    font-size: 13px; color: #475569;
+  }
+  .citations .label {
+    text-transform: uppercase; letter-spacing: .04em;
+    font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px;
+  }
+  .citations ul { list-style: none; margin: 0; padding: 0; }
+  .citations li { margin: 6px 0; }
+  .citations a { color: #1d4ed8; word-break: break-all; }
+  .citations .file { font-size: 12px; color: var(--muted); }
+  .citations .snippet {
+    display: block; margin-top: 2px; font-size: 12px; color: #64748b;
+  }
+  .empty {
+    text-align: center; color: var(--muted); padding: 32px 12px 12px;
+  }
+  .empty h2 { margin: 0 0 6px; font-size: 18px; color: var(--ink); }
+  .suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+  .suggestions button {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer;
+  }
+  .suggestions button:hover { border-color: var(--accent); color: var(--accent); }
+  form {
+    display: flex; gap: 10px; padding: 14px 20px 18px;
+    border-top: 1px solid var(--line); background: var(--panel);
+  }
+  textarea {
+    flex: 1; resize: none; height: 44px; padding: 11px 14px;
+    border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 14px;
+    outline: none; color: var(--ink); background: #fff;
+  }
+  textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+  form button {
+    border: 0; background: var(--accent); color: #fff; font-weight: 600;
+    border-radius: 12px; padding: 0 20px; font-size: 14px; cursor: pointer;
+  }
+  form button:disabled { opacity: .55; cursor: default; }
+  .typing { color: var(--muted); font-size: 14px; }
+  .error { color: #b91c1c; }
+  footer {
+    padding: 0 20px 12px; font-size: 12px; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 12px;
+  }
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    .app { max-height: calc(100vh - 16px); }
+    footer { flex-direction: column; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span>OptiBot — OptiSigns Support Assistant</span>
+    <span class="badge">Gemini File Search</span>
+  </header>
+  <main id="chat" aria-live="polite">
+    <div class="empty" id="empty">
+      <h2>Ask OptiBot</h2>
+      <p>Answers come only from the uploaded OptiSigns help-center docs, with cited Article URLs.</p>
+      <div class="suggestions">
+        <button type="button" data-q="How do I add a YouTube video?">How do I add a YouTube video?</button>
+        <button type="button" data-q="How do I display a Grafana dashboard on OptiSigns?">How do I display a Grafana dashboard?</button>
+        <button type="button" data-q="How do I pair a screen with OptiSigns?">How do I pair a screen?</button>
+      </div>
+    </div>
+  </main>
+  <form id="form">
+    <textarea id="input" placeholder="Ask a question about OptiSigns…" maxlength="1000" rows="1"></textarea>
+    <button id="send" type="submit">Send</button>
+  </form>
+  <footer>
+    <span>OptiBot · answers only from uploaded docs · max 5 bullets</span>
+    <span id="status">Checking store…</span>
+  </footer>
+</div>
+<script>
+const chat = document.getElementById("chat");
+const form = document.getElementById("form");
+const input = document.getElementById("input");
+const send = document.getElementById("send");
+const empty = document.getElementById("empty");
+const statusEl = document.getElementById("status");
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function inlineMd(escaped) {
+  return escaped
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+
+function renderMarkdown(text) {
+  const lines = text.split(/\r?\n/);
+  const out = [];
+  let list = null;
+  const closeList = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { closeList(); continue; }
+    const bullet = line.match(/^[*\-]\s+(.*)$/);
+    const numbered = line.match(/^\d+[.)]\s+(.*)$/);
+    if (bullet || numbered) {
+      const tag = bullet ? "ul" : "ol";
+      if (list !== tag) { closeList(); list = tag; out.push(`<${tag}>`); }
+      out.push(`<li>${inlineMd(escapeHtml((bullet || numbered)[1]))}</li>`);
+      continue;
+    }
+    closeList();
+    if (line.startsWith("### ")) out.push(`<h3>${inlineMd(escapeHtml(line.slice(4)))}</h3>`);
+    else if (line.startsWith("## ")) out.push(`<h2>${inlineMd(escapeHtml(line.slice(3)))}</h2>`);
+    else out.push(`<p>${inlineMd(escapeHtml(line))}</p>`);
+  }
+  closeList();
+  return out.join("\n");
+}
+
+function addMessage(role, html) {
+  if (empty) empty.style.display = "none";
+  const div = document.createElement("div");
+  div.className = `msg ${role}`;
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "You" : "OB";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerHTML = html;
+  div.append(avatar, bubble);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return bubble;
+}
+
+function renderCitations(citations) {
+  if (!citations || !citations.length) return "";
+  const items = citations.map((c) => {
+    const label = c.url
+      ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener">${escapeHtml(c.url)}</a>`
+      : escapeHtml(c.file_name || "source");
+    const file = c.file_name ? `<span class="file">${escapeHtml(c.file_name)}</span>` : "";
+    const snippet = c.snippet ? `<span class="snippet">${escapeHtml(c.snippet)}</span>` : "";
+    return `<li>${label} ${file}${snippet}</li>`;
+  }).join("");
+  return `<div class="citations"><div class="label">Citations</div><ul>${items}</ul></div>`;
+}
+
+async function ask(question) {
+  addMessage("user", escapeHtml(question));
+  const pending = addMessage("bot", '<span class="typing">Thinking…</span>');
+  send.disabled = true;
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    pending.innerHTML = renderMarkdown(data.answer || "") + renderCitations(data.citations);
+  } catch (err) {
+    pending.innerHTML = `<span class="error">${escapeHtml(err.message || String(err))}</span>`;
+  } finally {
+    send.disabled = false;
+    input.focus();
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = "";
+  ask(q);
+});
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
+});
+document.querySelectorAll(".suggestions button").forEach((btn) => {
+  btn.addEventListener("click", () => ask(btn.dataset.q));
+});
+
+fetch("/api/health").then((r) => r.json()).then((d) => {
+  statusEl.textContent = d.ok ? "Store ready · " + (d.model || "").replace("models/", "") : "Store unavailable";
+}).catch(() => { statusEl.textContent = "Offline"; });
+
+const initialQuery = new URLSearchParams(location.search).get("q");
+if (initialQuery && initialQuery.trim()) {
+  ask(initialQuery.trim());
+}
+</script>
+</body>
+</html>

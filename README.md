@@ -66,9 +66,13 @@ docker run --rm --network=host -e API_KEY="$GEMINI_API_KEY" \
 
 `docker run -e API_KEY=... main.py` runs once and exits 0.
 
+## Web UI (optional extra)
+
+Minimal chat UI (stdlib server, no extra deps): `.venv/bin/python web/server.py` → http://localhost:8000. Endpoints: `GET /`, `GET /api/health`, `POST /api/ask` (reuses the Gemini retrieval path + attaches clickable Article URLs). Deploy as a second Railway service with config file `/railway.web.json` (Dockerfile `web/Dockerfile`, healthcheck `/api/health`, env `GEMINI_API_KEY`). Screenshot of the live UI: [`docs/web-screenshot.png`](docs/web-screenshot.png).
+
 ## Deploy (Railway, daily cron)
 
-Production runs on Railway as a cron service (`railway.json`): schedule `0 0 * * *` UTC (07:00 Vietnam), env `GEMINI_API_KEY` or `API_KEY`, no port/healthcheck. Run logs: Railway dashboard → service → Deployments → View Logs. Latest committed artefact: [`logs/last_run.json`](logs/last_run.json).
+Production cron service uses `railway.json`: schedule `0 0 * * *` UTC (07:00 Vietnam), env `GEMINI_API_KEY` or `API_KEY`, no port/healthcheck. Run logs: Railway dashboard → service → Deployments → View Logs. Latest committed artefact: [`logs/last_run.json`](logs/last_run.json).
 
 ## Daily job logs
 
