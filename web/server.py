@@ -2,19 +2,26 @@
 
 Reuses the Milestone 4 Gemini retrieval path and exposes:
   GET  /            -> web/index.html chat UI
-  GET  /api/health  -> {"ok", "store", "model"}
+  GET  /api/health  -> {"ok", "model"}
   POST /api/ask     -> {"answer", "citations", "article_urls"}
 
 Run locally:
   .venv/bin/python web/server.py          # PORT defaults to 8000
+
+Optional env:
+  WEB_AUTH_TOKEN  require Authorization: Bearer <token> on /api/ask
 """
 
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import re
 import sys
+import threading
+import time
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -42,9 +49,46 @@ MD_DIR = PROJECT_ROOT / "data" / "markdown"
 MAX_QUESTION_CHARS = 1000
 MAX_BODY_BYTES = 16 * 1024
 SNIPPET_CHARS = 240
+RATE_LIMIT_WINDOW_SECONDS = 60.0
+RATE_LIMIT_MAX_REQUESTS = 10
+MAX_CONCURRENT_ASKS = 4
+
 ARTICLE_URL_RE = re.compile(r"Article URL:\s*(https?://[^\s)\]]+)", re.IGNORECASE)
 TAG_RE = re.compile(r"<[^>]+>")
 SPACE_RE = re.compile(r"\s+")
+
+# per-IP sliding window of request timestamps
+_RATE_LOCK = threading.Lock()
+_RATE_EVENTS: dict[str, list[float]] = {}
+# bounded upstream concurrency (Gemini calls can be slow)
+_ASK_SEMAPHORE = threading.BoundedSemaphore(MAX_CONCURRENT_ASKS)
+
+
+def get_auth_token() -> str:
+    return (os.environ.get("WEB_AUTH_TOKEN") or "").strip()
+
+
+def rate_limit_allow(client_ip: str, now: float | None = None) -> bool:
+    """Sliding-window per-IP rate limiter. Returns False when over limit."""
+    now = time.monotonic() if now is None else now
+    cutoff = now - RATE_LIMIT_WINDOW_SECONDS
+    with _RATE_LOCK:
+        events = [t for t in _RATE_EVENTS.get(client_ip, []) if t > cutoff]
+        if len(events) >= RATE_LIMIT_MAX_REQUESTS:
+            _RATE_EVENTS[client_ip] = events
+            return False
+        events.append(now)
+        _RATE_EVENTS[client_ip] = events
+        # opportunistic prune to keep memory bounded
+        if len(_RATE_EVENTS) > 1000:
+            for ip in [k for k, v in _RATE_EVENTS.items() if not v]:
+                _RATE_EVENTS.pop(ip, None)
+    return True
+
+
+def reset_rate_limits() -> None:
+    with _RATE_LOCK:
+        _RATE_EVENTS.clear()
 
 
 def clean_snippet(source: str, limit: int = SNIPPET_CHARS) -> str:
@@ -173,21 +217,46 @@ class OptiBotHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/health":
             try:
-                store = resolve_store_name()
-            except Exception as exc:  # noqa: BLE001
-                self._send_json(500, {"ok": False, "error": str(exc)})
+                resolve_store_name()
+            except Exception:  # noqa: BLE001 — log server-side only
+                print(f"[web] health check failed: {type(sys.exc_info()[1]).__name__}")
+                self._send_json(500, {"ok": False})
                 return
             self._send_json(
                 200,
-                {"ok": True, "store": store, "model": get_model()},
+                {"ok": True, "model": get_model()},
             )
             return
         self._send_json(404, {"error": "not found"})
 
+    def _authorized(self) -> bool:
+        token = get_auth_token()
+        if not token:
+            return True
+        header = self.headers.get("Authorization") or ""
+        scheme, _, supplied = header.partition(" ")
+        if scheme.lower() != "bearer":
+            return False
+        return hmac.compare_digest(supplied.strip(), token)
+
     def do_POST(self) -> None:  # noqa: N802
+        request_id = uuid.uuid4().hex[:8]
         path = self.path.split("?", 1)[0]
         if path != "/api/ask":
             self._send_json(404, {"error": "not found"})
+            return
+        if not self._authorized():
+            self._send_json(401, {"error": "unauthorized"})
+            return
+        content_type = (self.headers.get("Content-Type") or "").split(";", 1)[0]
+        if content_type.strip().lower() != "application/json":
+            self._send_json(
+                415, {"error": "Content-Type must be application/json"}
+            )
+            return
+        client_ip = self.client_address[0] if self.client_address else "unknown"
+        if not rate_limit_allow(client_ip):
+            self._send_json(429, {"error": "rate limit exceeded, try again later"})
             return
         try:
             length = int(self.headers.get("Content-Length") or 0)
@@ -196,13 +265,41 @@ class OptiBotHandler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
             if not isinstance(payload, dict):
                 raise ValueError("request body must be a JSON object")
-            result = handle_ask(payload.get("question"))
-        except (ValueError, json.JSONDecodeError) as exc:
+            question = payload.get("question")
+            if not isinstance(question, str) or not question.strip():
+                raise ValueError("question must be a non-empty string")
+            if len(question.strip()) > MAX_QUESTION_CHARS:
+                raise ValueError(
+                    f"question too long (max {MAX_QUESTION_CHARS} characters)"
+                )
+        except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             self._send_json(400, {"error": str(exc)})
             return
-        except Exception as exc:  # noqa: BLE001 — surface as JSON error
-            self._send_json(502, {"error": f"{type(exc).__name__}: {exc}"})
+        # check outer timeout budget before taking a concurrency slot
+        acquired = _ASK_SEMAPHORE.acquire(timeout=5.0)
+        if not acquired:
+            self._send_json(503, {"error": "server busy, try again later"})
             return
+        try:
+            result = handle_ask(question)
+        except ValueError as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        except Exception as exc:  # noqa: BLE001 — log server-side only
+            print(
+                f"[web] ask failed id={request_id}: "
+                f"{type(exc).__name__}: {exc}"
+            )
+            self._send_json(
+                502,
+                {
+                    "error": "upstream request failed",
+                    "request_id": request_id,
+                },
+            )
+            return
+        finally:
+            _ASK_SEMAPHORE.release()
         self._send_json(200, result)
 
     def log_message(self, fmt: str, *args) -> None:
