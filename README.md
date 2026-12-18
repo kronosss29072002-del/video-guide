@@ -64,7 +64,11 @@ docker run --rm --network=host -e API_KEY="$GEMINI_API_KEY" \
     -v "$PWD/logs:/app/logs" support-kb-sync:local
 ```
 
-`docker run -e API_KEY=... main.py` runs once and exits 0 on success (matches the assignment's example).
+`docker run -e API_KEY=... main.py` runs once and exits 0.
+
+## Deploy (Railway, daily cron)
+
+Production runs on Railway as a cron service (`railway.json`): schedule `0 0 * * *` UTC (07:00 Vietnam), env `GEMINI_API_KEY` or `API_KEY`, no port/healthcheck. Run logs: Railway dashboard → service → Deployments → View Logs. Latest committed artefact: [`logs/last_run.json`](logs/last_run.json).
 
 ## Daily job logs
 
@@ -93,13 +97,4 @@ Source HTML: [`docs/screenshot.html`](docs/screenshot.html) (regenerate with `sc
 
 ## Project layout
 
-```
-app/
-  geministore/     # config, store lifecycle, uploader, retrieval, sync, chunking
-  processors/      # MarkdownConverter, ArticleWriter
-  prompts.py       # verbatim OptiBot system prompt
-  scraper/         # ZendeskClient + curated article IDs
-scripts/           # fetch, convert, setup, retrieval test, screenshot
-main.py            # daily-job entry point
-tests/             # 105 unit tests (no network)
-```
+`app/geministore/` (Gemini store, uploader, sync, retrieval), `app/processors/` (Markdown), `app/scraper/` (Zendesk + curated IDs), `scripts/`, `main.py` (daily job), `tests/` (105 tests, no network).
