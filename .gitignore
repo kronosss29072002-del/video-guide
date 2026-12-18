@@ -1,25 +1,28 @@
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
 
-# Test
+# Test / coverage
 .pytest_cache/
 .coverage
 htmlcov/
 
-# Environment
+# Secrets — never commit real env files (keep .env.sample)
 .env
+.env.*
+!.env.sample
 
-# IDE
+# Local tool state
+.claude/
 .vscode/
 .idea/
+.DS_Store
 
-# Claude local files
-.claude/
-
-# Local secrets
-.env
+# Local scratch / temp
+*.tmp
+*.log.bak
