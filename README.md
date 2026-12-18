@@ -68,11 +68,11 @@ docker run --rm --network=host -e API_KEY="$GEMINI_API_KEY" \
 
 ## Web UI (optional extra)
 
-Minimal chat UI (stdlib server, no extra deps): `WEB_AUTH_DISABLED=1 .venv/bin/python web/server.py` → http://localhost:8000 (local dev). Endpoints: `GET /`, `GET /api/health`, `POST /api/ask` (reuses the Gemini retrieval path + attaches clickable Article URLs). `/api/ask` requires `Content-Type: application/json`, is rate-limited per IP before auth (10 req/min), caps concurrency at 4, returns generic upstream errors, and requires `Authorization: Bearer <WEB_AUTH_TOKEN>` unless `WEB_AUTH_DISABLED=1` (local only). Behind a reverse proxy set `WEB_TRUSTED_PROXIES` so rate limiting keys on the real client IP. The UI prompts for the token on 401. Deploy as a second Railway service with config file `/railway.web.json` (Dockerfile `web/Dockerfile`, healthcheck `/api/health`, env `GEMINI_API_KEY` + `WEB_AUTH_TOKEN`). Screenshot of the live UI: [`docs/web-screenshot.png`](docs/web-screenshot.png).
+Minimal chat UI (stdlib server, no extra deps): `WEB_AUTH_DISABLED=1 .venv/bin/python web/server.py` → http://localhost:8000 (local dev). Endpoints: `GET /`, `GET /api/health`, `POST /api/ask` (reuses the Gemini retrieval path + attaches clickable Article URLs). `/api/ask` requires `Content-Type: application/json`, is rate-limited per IP before auth (10 req/min), caps concurrency at 4, returns generic upstream errors, and requires `Authorization: Bearer <WEB_AUTH_TOKEN>` unless `WEB_AUTH_DISABLED=1` (local only). Behind a reverse proxy set `WEB_TRUSTED_PROXIES` so rate limiting keys on the real client IP. The UI prompts for the token on 401. Deploy as a second Railway service (Settings → Build: Builder `Dockerfile`, Dockerfile Path `web/Dockerfile`; Healthcheck Path `/api/health`; env `GEMINI_API_KEY` + `WEB_AUTH_TOKEN`). Screenshot of the live UI: [`docs/web-screenshot.png`](docs/web-screenshot.png).
 
 ## Deploy (Railway, daily cron)
 
-Production cron service uses `railway.cron.json`: schedule `0 0 * * *` UTC (07:00 Vietnam), env `GEMINI_API_KEY` or `API_KEY`, no port/healthcheck. Run logs: Railway dashboard → service → Deployments → View Logs. Latest committed artefact: [`logs/last_run.json`](logs/last_run.json).
+Production cron service (Settings → Build: Builder `Dockerfile`, Dockerfile Path `Dockerfile`; cron schedule `0 0 * * *` UTC (07:00 Vietnam); env `GEMINI_API_KEY` or `API_KEY`; no port/healthcheck). Run logs: Railway dashboard → service → Deployments → View Logs. Latest committed artefact: [`logs/last_run.json`](logs/last_run.json).
 
 ## Daily job logs
 
