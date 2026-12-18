@@ -72,7 +72,7 @@ Minimal chat UI (stdlib server, no extra deps): `WEB_AUTH_DISABLED=1 .venv/bin/p
 
 ## Deploy (Railway, daily cron)
 
-Production cron service uses `railway.json`: schedule `0 0 * * *` UTC (07:00 Vietnam), env `GEMINI_API_KEY` or `API_KEY`, no port/healthcheck. Run logs: Railway dashboard → service → Deployments → View Logs. Latest committed artefact: [`logs/last_run.json`](logs/last_run.json).
+Production cron service uses `railway.cron.json`: schedule `0 0 * * *` UTC (07:00 Vietnam), env `GEMINI_API_KEY` or `API_KEY`, no port/healthcheck. Run logs: Railway dashboard → service → Deployments → View Logs. Latest committed artefact: [`logs/last_run.json`](logs/last_run.json).
 
 ## Daily job logs
 
