@@ -1,0 +1,187 @@
+{
+  "started_at": "2026-12-18T08:08:53.110942+00:00",
+  "finished_at": "2026-12-18T08:09:02.585567+00:00",
+  "store_name": "fileSearchStores/optisignssupportknowledge-kvum42szuuqn",
+  "model": "models/gemini-3.5-flash-lite",
+  "articles_fetched": 32,
+  "files": 32,
+  "counts": {
+    "added": 0,
+    "updated": 0,
+    "skipped": 32
+  },
+  "embedded_files": 0,
+  "embedded_chunks": 0,
+  "total_chunks_estimate": 166,
+  "chunking": {
+    "strategy": "whitespace",
+    "max_tokens_per_chunk": 400,
+    "max_overlap_tokens": 50
+  },
+  "remote_documents": 32,
+  "remote_states": {
+    "STATE_ACTIVE": 32
+  },
+  "details": [
+    {
+      "action": "skipped",
+      "filename": "how-to-use-trash-to-restore-deleted-content-58353855836307.md",
+      "article_id": "58353855836307"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-use-the-25live-app-58092679349907.md",
+      "article_id": "58092679349907"
+    },
+    {
+      "action": "skipped",
+      "filename": "optisigns-meeting-viewer-for-zoom-57946980891027.md",
+      "article_id": "57946980891027"
+    },
+    {
+      "action": "skipped",
+      "filename": "billing-purchase-orders-invoices-and-tax-exemption-57730354923923.md",
+      "article_id": "57730354923923"
+    },
+    {
+      "action": "skipped",
+      "filename": "ai-tools-in-optisigns-optibot-ai-designer-optidev-and-the-ai-connector-57688527779219.md",
+      "article_id": "57688527779219"
+    },
+    {
+      "action": "skipped",
+      "filename": "the-new-designer-complete-feature-guide-57645638683411.md",
+      "article_id": "57645638683411"
+    },
+    {
+      "action": "skipped",
+      "filename": "connect-chatgpt-claude-and-grok-to-optisigns-digital-signage-with-ai-connector-56987330525587.md",
+      "article_id": "56987330525587"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-use-the-eventbrite-events-app-56498391179667.md",
+      "article_id": "56498391179667"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-use-the-air-quality-index-app-56498363329683.md",
+      "article_id": "56498363329683"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-display-datadog-dashboards-on-optisigns-56493703696659.md",
+      "article_id": "56493703696659"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-use-the-weather-radar-app-55906396437523.md",
+      "article_id": "55906396437523"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-display-salesforce-dashboards-and-reports-on-optisigns-55895814798739.md",
+      "article_id": "55895814798739"
+    },
+    {
+      "action": "skipped",
+      "filename": "inbound-webhook-datasources-in-designer-55719322614803.md",
+      "article_id": "55719322614803"
+    },
+    {
+      "action": "skipped",
+      "filename": "using-the-x-social-app-add-on-55709616003219.md",
+      "article_id": "55709616003219"
+    },
+    {
+      "action": "skipped",
+      "filename": "using-the-flight-schedule-app-55669121864979.md",
+      "article_id": "55669121864979"
+    },
+    {
+      "action": "skipped",
+      "filename": "using-the-japan-transit-app-55640830295187.md",
+      "article_id": "55640830295187"
+    },
+    {
+      "action": "skipped",
+      "filename": "connect-sharepoint-news-to-optisigns-digital-signage-55450681344915.md",
+      "article_id": "55450681344915"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-display-grafana-dashboards-on-optisigns-55447693635731.md",
+      "article_id": "55447693635731"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-get-a-microsoft-teams-webhook-url-for-optisigns-broadcast-55416186918163.md",
+      "article_id": "55416186918163"
+    },
+    {
+      "action": "skipped",
+      "filename": "broadcast-send-scheduled-snapshots-of-your-dashboards-55416185869331.md",
+      "article_id": "55416185869331"
+    },
+    {
+      "action": "skipped",
+      "filename": "optidev-add-on-free-trial-and-pricing-54095075680275.md",
+      "article_id": "54095075680275"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-display-databricks-dashboards-on-optisigns-53952018650515.md",
+      "article_id": "53952018650515"
+    },
+    {
+      "action": "skipped",
+      "filename": "device-management-and-mass-provisioning-53497007807251.md",
+      "article_id": "53497007807251"
+    },
+    {
+      "action": "skipped",
+      "filename": "refer-earn-optisigns-referral-program-53293393593491.md",
+      "article_id": "53293393593491"
+    },
+    {
+      "action": "skipped",
+      "filename": "what-access-does-optisigns-have-to-my-account-and-devices-53216900345875.md",
+      "article_id": "53216900345875"
+    },
+    {
+      "action": "skipped",
+      "filename": "using-the-japan-earthquake-app-53095698149011.md",
+      "article_id": "53095698149011"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-display-a-snowflake-dashboard-with-optisigns-53028011485715.md",
+      "article_id": "53028011485715"
+    },
+    {
+      "action": "skipped",
+      "filename": "optisigns-digital-signage-app-for-zoom-adding-using-and-removing-the-app-52523606879251.md",
+      "article_id": "52523606879251"
+    },
+    {
+      "action": "skipped",
+      "filename": "connect-google-meet-hardware-to-optisigns-digital-signage-52412502456083.md",
+      "article_id": "52412502456083"
+    },
+    {
+      "action": "skipped",
+      "filename": "connect-microsoft-teams-rooms-to-optisigns-digital-signage-52350277262483.md",
+      "article_id": "52350277262483"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-use-youtube-with-optisigns-360051014713.md",
+      "article_id": "360051014713"
+    },
+    {
+      "action": "skipped",
+      "filename": "how-to-use-the-youtube-playlist-app-with-optisigns-360059386254.md",
+      "article_id": "360059386254"
+    }
+  ]
+}

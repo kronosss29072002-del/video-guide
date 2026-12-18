@@ -1,0 +1,46 @@
+========== DAILY KNOWLEDGE SYNC ==========
+store: fileSearchStores/optisignssupportknowledge-kvum42szuuqn
+model: models/gemini-3.5-flash-lite
+chunking: maxTokensPerChunk=400 maxOverlapTokens=50
+[1/4] re-scraping help center...
+      fetched 32 articles
+[2/4] converting HTML -> Markdown...
+      rendered 32 markdown files
+[3/4] comparing hashes against remote documents...
+  skipped how-to-use-trash-to-restore-deleted-content-58353855836307.md
+  skipped how-to-use-the-25live-app-58092679349907.md
+  skipped optisigns-meeting-viewer-for-zoom-57946980891027.md
+  skipped billing-purchase-orders-invoices-and-tax-exemption-57730354923923.md
+  skipped ai-tools-in-optisigns-optibot-ai-designer-optidev-and-the-ai-connector-57688527779219.md
+  skipped the-new-designer-complete-feature-guide-57645638683411.md
+  skipped connect-chatgpt-claude-and-grok-to-optisigns-digital-signage-with-ai-connector-56987330525587.md
+  skipped how-to-use-the-eventbrite-events-app-56498391179667.md
+  skipped how-to-use-the-air-quality-index-app-56498363329683.md
+  skipped how-to-display-datadog-dashboards-on-optisigns-56493703696659.md
+  skipped how-to-use-the-weather-radar-app-55906396437523.md
+  skipped how-to-display-salesforce-dashboards-and-reports-on-optisigns-55895814798739.md
+  skipped inbound-webhook-datasources-in-designer-55719322614803.md
+  skipped using-the-x-social-app-add-on-55709616003219.md
+  skipped using-the-flight-schedule-app-55669121864979.md
+  skipped using-the-japan-transit-app-55640830295187.md
+  skipped connect-sharepoint-news-to-optisigns-digital-signage-55450681344915.md
+  skipped how-to-display-grafana-dashboards-on-optisigns-55447693635731.md
+  skipped how-to-get-a-microsoft-teams-webhook-url-for-optisigns-broadcast-55416186918163.md
+  skipped broadcast-send-scheduled-snapshots-of-your-dashboards-55416185869331.md
+  skipped optidev-add-on-free-trial-and-pricing-54095075680275.md
+  skipped how-to-display-databricks-dashboards-on-optisigns-53952018650515.md
+  skipped device-management-and-mass-provisioning-53497007807251.md
+  skipped refer-earn-optisigns-referral-program-53293393593491.md
+  skipped what-access-does-optisigns-have-to-my-account-and-devices-53216900345875.md
+  skipped using-the-japan-earthquake-app-53095698149011.md
+  skipped how-to-display-a-snowflake-dashboard-with-optisigns-53028011485715.md
+  skipped optisigns-digital-signage-app-for-zoom-adding-using-and-removing-the-app-52523606879251.md
+  skipped connect-google-meet-hardware-to-optisigns-digital-signage-52412502456083.md
+  skipped connect-microsoft-teams-rooms-to-optisigns-digital-signage-52350277262483.md
+  skipped how-to-use-youtube-with-optisigns-360051014713.md
+  skipped how-to-use-the-youtube-playlist-app-with-optisigns-360059386254.md
+[4/4] waiting for ingestion...
+      documents: total=32 states={'STATE_ACTIVE': 32}
+COUNTS: added=0 updated=0 skipped=32
+EMBEDDED: files=0 chunks~=0 (total corpus chunks~=166)
+REMOTE: documents=32 states={'STATE_ACTIVE': 32}

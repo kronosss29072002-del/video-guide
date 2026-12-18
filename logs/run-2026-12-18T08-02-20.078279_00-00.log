@@ -1,0 +1,46 @@
+========== DAILY KNOWLEDGE SYNC ==========
+store: fileSearchStores/optisignssupportknowledge-kvum42szuuqn
+model: models/gemini-3.5-flash-lite
+chunking: maxTokensPerChunk=400 maxOverlapTokens=50
+[1/4] re-scraping help center...
+      fetched 32 articles
+[2/4] converting HTML -> Markdown...
+      rendered 32 markdown files
+[3/4] comparing hashes against remote documents...
+  updated how-to-use-trash-to-restore-deleted-content-58353855836307.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtousetrashtorestoredelet-aaqv1n3aloov (~3 chunks)
+  updated how-to-use-the-25live-app-58092679349907.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtousethe25liveapp5809267-av5fgj09k0gf (~7 chunks)
+  updated optisigns-meeting-viewer-for-zoom-57946980891027.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/optisignsmeetingviewerforzo-iu1n8dlsirdp (~7 chunks)
+  updated billing-purchase-orders-invoices-and-tax-exemption-57730354923923.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/billingpurchaseordersinvoic-cwdcbx19veth (~3 chunks)
+  updated ai-tools-in-optisigns-optibot-ai-designer-optidev-and-the-ai-connector-57688527779219.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/aitoolsinoptisignsoptibotai-o9sfujizcxsk (~5 chunks)
+  updated the-new-designer-complete-feature-guide-57645638683411.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/thenewdesignercompletefeatu-tvzfha5canxd (~11 chunks)
+  updated connect-chatgpt-claude-and-grok-to-optisigns-digital-signage-with-ai-connector-56987330525587.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/connectchatgptclaudeandgrok-nkdvqgvluobh (~5 chunks)
+  updated how-to-use-the-eventbrite-events-app-56498391179667.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtousetheeventbriteevents-ffzzqgtjrbo2 (~4 chunks)
+  updated how-to-use-the-air-quality-index-app-56498363329683.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtousetheairqualityindexa-0zs8nrkb6a2m (~3 chunks)
+  updated how-to-display-datadog-dashboards-on-optisigns-56493703696659.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtodisplaydatadogdashboar-348z3uj6pk47 (~5 chunks)
+  updated how-to-use-the-weather-radar-app-55906396437523.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtousetheweatherradarapp5-kgk17rkazyr5 (~3 chunks)
+  updated how-to-display-salesforce-dashboards-and-reports-on-optisigns-55895814798739.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtodisplaysalesforcedashb-e1ij6wks6z9f (~9 chunks)
+  updated inbound-webhook-datasources-in-designer-55719322614803.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/inboundwebhookdatasourcesin-p8sjgjw2nyrh (~7 chunks)
+  updated using-the-x-social-app-add-on-55709616003219.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/usingthexsocialappaddon5570-xcjl41xgt9im (~5 chunks)
+  updated using-the-flight-schedule-app-55669121864979.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/usingtheflightscheduleapp55-v7zi9rca0qzm (~5 chunks)
+  updated using-the-japan-transit-app-55640830295187.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/usingthejapantransitapp5564-si453fzfhnn2 (~5 chunks)
+  updated connect-sharepoint-news-to-optisigns-digital-signage-55450681344915.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/connectsharepointnewstoopti-k7yeg3hqbysi (~7 chunks)
+  updated how-to-display-grafana-dashboards-on-optisigns-55447693635731.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtodisplaygrafanadashboar-s2tqk1i2077m (~15 chunks)
+  updated how-to-get-a-microsoft-teams-webhook-url-for-optisigns-broadcast-55416186918163.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtogetamicrosoftteamswebh-1rynhtto2chk (~2 chunks)
+  updated broadcast-send-scheduled-snapshots-of-your-dashboards-55416185869331.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/broadcastsendscheduledsnaps-bndhm7blzztu (~5 chunks)
+  updated optidev-add-on-free-trial-and-pricing-54095075680275.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/optidevaddonfreetrialandpri-k5t28w93j1c2 (~6 chunks)
+  updated how-to-display-databricks-dashboards-on-optisigns-53952018650515.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtodisplaydatabricksdashb-yrj7bku562dl (~6 chunks)
+  updated device-management-and-mass-provisioning-53497007807251.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/devicemanagementandmassprov-s0zw2tm94jj0 (~6 chunks)
+  updated refer-earn-optisigns-referral-program-53293393593491.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/referearnoptisignsreferralp-mr67742yp7vs (~2 chunks)
+  updated what-access-does-optisigns-have-to-my-account-and-devices-53216900345875.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/whataccessdoesoptisignshave-zc9olu45tgm0 (~3 chunks)
+  updated using-the-japan-earthquake-app-53095698149011.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/usingthejapanearthquakeapp5-10njf87yw04a (~2 chunks)
+  updated how-to-display-a-snowflake-dashboard-with-optisigns-53028011485715.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtodisplayasnowflakedashb-de5hunrvr2xl (~3 chunks)
+  updated optisigns-digital-signage-app-for-zoom-adding-using-and-removing-the-app-52523606879251.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/optisignsdigitalsignageappf-oo5w2vf9ktrz (~4 chunks)
+  updated connect-google-meet-hardware-to-optisigns-digital-signage-52412502456083.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/connectgooglemeethardwareto-qeoyisp62ymm (~5 chunks)
+  updated connect-microsoft-teams-rooms-to-optisigns-digital-signage-52350277262483.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/connectmicrosoftteamsroomst-b8p8gijogvud (~8 chunks)
+  added how-to-use-youtube-with-optisigns-360051014713.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtouseyoutubewithoptisign-yjnmc1kd82s1 (~4 chunks)
+  added how-to-use-the-youtube-playlist-app-with-optisigns-360059386254.md -> fileSearchStores/optisignssupportknowledge-kvum42szuuqn/documents/howtousetheyoutubeplaylista-73l5unak5f8j (~1 chunks)
+[4/4] waiting for ingestion...
+      documents: total=32 states={'STATE_ACTIVE': 32}
+COUNTS: added=2 updated=30 skipped=0
+EMBEDDED: files=32 chunks~=166 (total corpus chunks~=166)
+REMOTE: documents=32 states={'STATE_ACTIVE': 32}
