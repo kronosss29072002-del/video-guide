@@ -68,7 +68,7 @@ docker run --rm --network=host -e API_KEY="$GEMINI_API_KEY" \
 
 ## Web UI (optional extra)
 
-Minimal chat UI (stdlib server, no extra deps): `.venv/bin/python web/server.py` → http://localhost:8000. Endpoints: `GET /`, `GET /api/health`, `POST /api/ask` (reuses the Gemini retrieval path + attaches clickable Article URLs). `/api/ask` requires `Content-Type: application/json`, is rate-limited per IP (10 req/min), caps concurrency at 4, returns generic upstream errors, and optionally requires `Authorization: Bearer <WEB_AUTH_TOKEN>` when that env var is set. Deploy as a second Railway service with config file `/railway.web.json` (Dockerfile `web/Dockerfile`, healthcheck `/api/health`, env `GEMINI_API_KEY`). Screenshot of the live UI: [`docs/web-screenshot.png`](docs/web-screenshot.png).
+Minimal chat UI (stdlib server, no extra deps): `WEB_AUTH_DISABLED=1 .venv/bin/python web/server.py` → http://localhost:8000 (local dev). Endpoints: `GET /`, `GET /api/health`, `POST /api/ask` (reuses the Gemini retrieval path + attaches clickable Article URLs). `/api/ask` requires `Content-Type: application/json`, is rate-limited per IP before auth (10 req/min), caps concurrency at 4, returns generic upstream errors, and requires `Authorization: Bearer <WEB_AUTH_TOKEN>` unless `WEB_AUTH_DISABLED=1` (local only). Behind a reverse proxy set `WEB_TRUSTED_PROXIES` so rate limiting keys on the real client IP. The UI prompts for the token on 401. Deploy as a second Railway service with config file `/railway.web.json` (Dockerfile `web/Dockerfile`, healthcheck `/api/health`, env `GEMINI_API_KEY` + `WEB_AUTH_TOKEN`). Screenshot of the live UI: [`docs/web-screenshot.png`](docs/web-screenshot.png).
 
 ## Deploy (Railway, daily cron)
 

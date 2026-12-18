@@ -34,6 +34,7 @@ from app.geministore.config import (  # noqa: E402
     STORE_DISPLAY_NAME,
     get_client,
     get_model,
+    load_env,
 )
 from app.geministore.retrieval import (  # noqa: E402
     answer_text,
@@ -64,8 +65,50 @@ _RATE_EVENTS: dict[str, list[float]] = {}
 _ASK_SEMAPHORE = threading.BoundedSemaphore(MAX_CONCURRENT_ASKS)
 
 
-def get_auth_token() -> str:
-    return (os.environ.get("WEB_AUTH_TOKEN") or "").strip()
+_AUTH_TOKEN: str | None = None
+_AUTH_RESOLVED = False
+
+
+def resolve_auth_token() -> str | None:
+    """Resolve the bearer token once (fail-closed).
+
+    Returns the token string when auth is enabled, or ``None`` when
+    ``WEB_AUTH_DISABLED=1`` is set (local development only). Raises
+    ``RuntimeError`` if neither is configured — production must have a
+    token. Calls :func:`load_env` so values from ``.env`` are honored.
+    """
+    global _AUTH_TOKEN, _AUTH_RESOLVED
+    if _AUTH_RESOLVED:
+        return _AUTH_TOKEN
+    load_env()
+    disabled = os.environ.get("WEB_AUTH_DISABLED", "").strip().lower()
+    if disabled in ("1", "true", "yes"):
+        _AUTH_TOKEN = None
+    else:
+        token = (os.environ.get("WEB_AUTH_TOKEN") or "").strip()
+        if not token:
+            raise RuntimeError(
+                "WEB_AUTH_TOKEN is not set. Provide a bearer token for "
+                "/api/ask, or set WEB_AUTH_DISABLED=1 for local dev."
+            )
+        _AUTH_TOKEN = token
+    _AUTH_RESOLVED = True
+    return _AUTH_TOKEN
+
+
+def reset_auth_token() -> None:
+    """Clear the cached token — used by tests."""
+    global _AUTH_TOKEN, _AUTH_RESOLVED
+    _AUTH_TOKEN = None
+    _AUTH_RESOLVED = False
+
+
+def _trusted_proxies() -> set[str]:
+    """Comma-separated list of proxy IPs trusted to set X-Forwarded-For."""
+    raw = os.environ.get("WEB_TRUSTED_PROXIES", "").strip()
+    if not raw:
+        return set()
+    return {ip.strip() for ip in raw.split(",") if ip.strip()}
 
 
 def rate_limit_allow(client_ip: str, now: float | None = None) -> bool:
@@ -79,10 +122,17 @@ def rate_limit_allow(client_ip: str, now: float | None = None) -> bool:
             return False
         events.append(now)
         _RATE_EVENTS[client_ip] = events
-        # opportunistic prune to keep memory bounded
+        # opportunistic prune to keep memory bounded — evict entries
+        # whose most recent timestamp is older than the window cutoff,
+        # not just empty lists (the old check leaked memory under load)
         if len(_RATE_EVENTS) > 1000:
-            for ip in [k for k, v in _RATE_EVENTS.items() if not v]:
-                _RATE_EVENTS.pop(ip, None)
+            stale = [
+                k
+                for k, v in _RATE_EVENTS.items()
+                if not v or v[-1] <= cutoff
+            ]
+            for k in stale:
+                _RATE_EVENTS.pop(k, None)
     return True
 
 
@@ -230,8 +280,8 @@ class OptiBotHandler(BaseHTTPRequestHandler):
         self._send_json(404, {"error": "not found"})
 
     def _authorized(self) -> bool:
-        token = get_auth_token()
-        if not token:
+        token = resolve_auth_token()
+        if token is None:  # WEB_AUTH_DISABLED=1
             return True
         header = self.headers.get("Authorization") or ""
         scheme, _, supplied = header.partition(" ")
@@ -239,11 +289,35 @@ class OptiBotHandler(BaseHTTPRequestHandler):
             return False
         return hmac.compare_digest(supplied.strip(), token)
 
+    def _resolve_client_ip(self) -> str:
+        """Resolve the real client IP behind trusted reverse proxies.
+
+        Walks ``X-Forwarded-For`` right-to-left and returns the first IP
+        that is not in the trusted-proxy set. Falls back to the socket
+        peer when the header is absent or all entries are trusted.
+        """
+        socket_ip = self.client_address[0] if self.client_address else "unknown"
+        trusted = _trusted_proxies()
+        if socket_ip not in trusted:
+            return socket_ip
+        forwarded = self.headers.get("X-Forwarded-For") or ""
+        ips = [ip.strip() for ip in forwarded.split(",") if ip.strip()]
+        for ip in reversed(ips):
+            if ip and ip not in trusted:
+                return ip
+        return socket_ip
+
     def do_POST(self) -> None:  # noqa: N802
         request_id = uuid.uuid4().hex[:8]
         path = self.path.split("?", 1)[0]
         if path != "/api/ask":
             self._send_json(404, {"error": "not found"})
+            return
+        # Rate limit FIRST — before auth — so token brute-force is
+        # throttled by the same per-IP window as legitimate requests.
+        client_ip = self._resolve_client_ip()
+        if not rate_limit_allow(client_ip):
+            self._send_json(429, {"error": "rate limit exceeded, try again later"})
             return
         if not self._authorized():
             self._send_json(401, {"error": "unauthorized"})
@@ -253,10 +327,6 @@ class OptiBotHandler(BaseHTTPRequestHandler):
             self._send_json(
                 415, {"error": "Content-Type must be application/json"}
             )
-            return
-        client_ip = self.client_address[0] if self.client_address else "unknown"
-        if not rate_limit_allow(client_ip):
-            self._send_json(429, {"error": "rate limit exceeded, try again later"})
             return
         try:
             length = int(self.headers.get("Content-Length") or 0)
@@ -307,6 +377,18 @@ class OptiBotHandler(BaseHTTPRequestHandler):
 
 
 def main() -> int:
+    try:
+        token = resolve_auth_token()
+    except RuntimeError as exc:
+        print(f"[web] startup error: {exc}", file=sys.stderr)
+        return 2
+    if token is None:
+        print(
+            "[web] WARNING: authentication disabled (WEB_AUTH_DISABLED=1) — "
+            "do not deploy like this in production"
+        )
+    else:
+        print("[web] bearer auth enabled for /api/ask")
     port = int(os.environ.get("PORT", "8000"))
     server = ThreadingHTTPServer(("0.0.0.0", port), OptiBotHandler)
     print(f"OptiBot web UI listening on http://0.0.0.0:{port}")

@@ -239,16 +239,32 @@ function renderCitations(citations) {
   return `<div class="citations"><div class="label">Citations</div><ul>${items}</ul></div>`;
 }
 
+function authHeaders() {
+  const token = localStorage.getItem("optibot_token");
+  return token ? { Authorization: "Bearer " + token } : {};
+}
+
+async function postAsk(question) {
+  return fetch("/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ question }),
+  });
+}
+
 async function ask(question) {
   addMessage("user", escapeHtml(question));
   const pending = addMessage("bot", '<span class="typing">Thinking…</span>');
   send.disabled = true;
   try {
-    const res = await fetch("/api/ask", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
-    });
+    let res = await postAsk(question);
+    if (res.status === 401) {
+      const token = window.prompt("This assistant requires an access token:");
+      if (token) {
+        localStorage.setItem("optibot_token", token.trim());
+        res = await postAsk(question);
+      }
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
     pending.innerHTML = renderMarkdown(data.answer || "") + renderCitations(data.citations);

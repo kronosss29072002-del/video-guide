@@ -155,7 +155,11 @@ def test_resolve_store_name_missing_raises(tmp_path, monkeypatch):
 @pytest.fixture()
 def live_server(monkeypatch):
     web_server.reset_rate_limits()
+    web_server.reset_auth_token()
     monkeypatch.delenv("WEB_AUTH_TOKEN", raising=False)
+    monkeypatch.delenv("WEB_TRUSTED_PROXIES", raising=False)
+    # explicit local-dev opt-out so tests can exercise the API unauthenticated
+    monkeypatch.setenv("WEB_AUTH_DISABLED", "1")
     monkeypatch.setattr(
         web_server, "ask", lambda question, store: _fake_interaction()
     )
@@ -175,6 +179,7 @@ def live_server(monkeypatch):
     httpd.shutdown()
     httpd.server_close()
     web_server.reset_rate_limits()
+    web_server.reset_auth_token()
 
 
 def test_http_get_index_and_health(live_server):
@@ -271,8 +276,10 @@ def test_rate_limit_window_rolls_over():
         web_server.reset_rate_limits()
 
 
-def test_http_post_optional_bearer_auth(live_server, monkeypatch):
+def test_http_post_bearer_auth(live_server, monkeypatch):
+    monkeypatch.delenv("WEB_AUTH_DISABLED", raising=False)
     monkeypatch.setenv("WEB_AUTH_TOKEN", "s3cret-token")
+    web_server.reset_auth_token()
     res = httpx.post(live_server + "/api/ask", json={"question": "hi"})
     assert res.status_code == 401
     res = httpx.post(
@@ -287,3 +294,86 @@ def test_http_post_optional_bearer_auth(live_server, monkeypatch):
         headers={"Authorization": "Bearer s3cret-token"},
     )
     assert res.status_code == 200
+
+
+def test_resolve_auth_token_fails_closed_without_config(monkeypatch):
+    web_server.reset_auth_token()
+    monkeypatch.delenv("WEB_AUTH_TOKEN", raising=False)
+    monkeypatch.delenv("WEB_AUTH_DISABLED", raising=False)
+    monkeypatch.setattr("app.geministore.config.ENV_FILE", Path("/nonexistent"))
+    with pytest.raises(RuntimeError, match="WEB_AUTH_TOKEN is not set"):
+        web_server.resolve_auth_token()
+
+
+def test_resolve_auth_token_reads_dotenv(monkeypatch, tmp_path):
+    web_server.reset_auth_token()
+    env = tmp_path / ".env"
+    env.write_text("WEB_AUTH_TOKEN=from-dotenv-token\n", encoding="utf-8")
+    monkeypatch.delenv("WEB_AUTH_TOKEN", raising=False)
+    monkeypatch.delenv("WEB_AUTH_DISABLED", raising=False)
+    monkeypatch.setattr("app.geministore.config.ENV_FILE", env)
+    monkeypatch.setattr("app.geministore.config._FORCE_KEYS", ("WEB_AUTH_TOKEN",))
+    try:
+        assert web_server.resolve_auth_token() == "from-dotenv-token"
+    finally:
+        web_server.reset_auth_token()
+        monkeypatch.delenv("WEB_AUTH_TOKEN", raising=False)
+
+
+def test_rate_limit_applies_before_auth(live_server, monkeypatch):
+    monkeypatch.delenv("WEB_AUTH_DISABLED", raising=False)
+    monkeypatch.setenv("WEB_AUTH_TOKEN", "s3cret-token")
+    web_server.reset_auth_token()
+    # Unauthorized guesses count against the same per-IP window
+    for _ in range(web_server.RATE_LIMIT_MAX_REQUESTS):
+        res = httpx.post(
+            live_server + "/api/ask",
+            json={"question": "hi"},
+            headers={"Authorization": "Bearer guess"},
+        )
+        assert res.status_code == 401
+    res = httpx.post(
+        live_server + "/api/ask",
+        json={"question": "hi"},
+        headers={"Authorization": "Bearer s3cret-token"},
+    )
+    assert res.status_code == 429
+
+
+def test_resolve_client_ip_trusts_forwarded_for_only_from_proxy(
+    live_server, monkeypatch
+):
+    handler = web_server.OptiBotHandler
+
+    class _Fake(handler):
+        def __init__(self, peer, header):
+            self.client_address = (peer, 12345)
+            self.headers = {"X-Forwarded-For": header}
+
+    monkeypatch.delenv("WEB_TRUSTED_PROXIES", raising=False)
+    direct = _Fake("9.9.9.9", "1.2.3.4")
+    assert direct._resolve_client_ip() == "9.9.9.9"
+
+    monkeypatch.setenv("WEB_TRUSTED_PROXIES", "10.0.0.1,10.0.0.2")
+    proxied = _Fake("10.0.0.1", "1.2.3.4, 10.0.0.2, 10.0.0.1")
+    assert proxied._resolve_client_ip() == "1.2.3.4"  # rightmost untrusted
+    only_trusted = _Fake("10.0.0.1", "10.0.0.2, 10.0.0.1")
+    assert only_trusted._resolve_client_ip() == "10.0.0.1"
+    # if only the edge proxy is trusted, its upstream hop is still untrusted
+    monkeypatch.setenv("WEB_TRUSTED_PROXIES", "10.0.0.1")
+    one_hop = _Fake("10.0.0.1", "1.2.3.4, 10.0.0.2")
+    assert one_hop._resolve_client_ip() == "10.0.0.2"
+
+
+def test_rate_limit_evicts_stale_entries():
+    web_server.reset_rate_limits()
+    try:
+        # fill with old timestamps then trigger prune with a new IP
+        with web_server._RATE_LOCK:
+            for i in range(1100):
+                web_server._RATE_EVENTS[f"old-{i}"] = [1.0]
+        assert web_server.rate_limit_allow("new-ip", now=1000.0)
+        assert "old-0" not in web_server._RATE_EVENTS
+        assert "new-ip" in web_server._RATE_EVENTS
+    finally:
+        web_server.reset_rate_limits()
