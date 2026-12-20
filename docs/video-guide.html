@@ -308,14 +308,15 @@ footer { border-top: 1px solid var(--line); background: var(--surface); }
           <div class="scene-head"><h3 class="scene-title">Scrape → Markdown</h3><span class="tag">Scrape · 25 pts</span></div>
           <div class="rows">
             <div class="row"><span class="lbl">Mở</span><div class="val"><p>Terminal tab A (đang ở repo) + editor để mở <span class="inline-code">data/</span>.</p></div></div>
-            <div class="row"><span class="lbl">Làm</span><div class="val">
-              <div class="code"><button class="copy" type="button">copy</button><pre><code>python scripts/fetch_articles.py</code></pre></div>
-              <p style="margin-top:10px">Rồi mở <span class="inline-code">data/articles/articles.json</span> (JSON có title/url), kế tiếp mở một file <span class="inline-code">data/markdown/*.md</span> bất kỳ.</p>
+            <div class=”row”><span class=”lbl”>Làm</span><div class=”val”>
+              <div class=”code”><button class=”copy” type=”button”>copy</button><pre><code>python main.py</code></pre></div>
+              <p style=”margin-top:10px”>Lệnh này làm hết: scrape 32 bài → tạo <span class=”inline-code”>data/articles/articles.json</span> (JSON có title/url) → render <span class=”inline-code”>data/markdown/*.md</span> (32 file) → sync lên Gemini. Mở một file markdown bất kỳ để xem kết quả.</p>
             </div></div>
-            <div class="row"><span class="lbl">Nói</span><div class="val"><p class="say">“Đề bài yêu cầu tối thiểu 30 bài — ở đây 32. Mỗi bài được chuyển sang Markdown sạch, giữ heading, link, code block, bỏ nav/ads. Frontmatter mang article_id và updated_at để sync về sau.”</p></div></div>
-            <div class="row"><span class="lbl">Kiểm</span><div class="val"><div class="verify"><ul>
-              <li>Terminal hiện <span class="inline-code">Fetched: 30/30</span> và <span class="inline-code">fetched 32 articles</span></li>
-              <li>File .md có dòng <span class="inline-code">Article URL: https://support.optisigns.com/...</span></li>
+            <div class=”row”><span class=”lbl”>Nói</span><div class=”val”><p class=”say”>”Đề bài yêu cầu tối thiểu 30 bài — ở đây 32. Một lệnh <span class=”inline-code”>python main.py</span> làm hết: scrape, chuyển sang Markdown sạch (giữ heading, link, code block, bỏ nav/ads), frontmatter mang article_id và updated_at để sync về sau.”</p></div></div>
+            <div class=”row”><span class=”lbl”>Kiểm</span><div class=”val”><div class=”verify”><ul>
+              <li>Terminal hiện <span class=”inline-code”>[1/4] re-scraping help center...</span> → <span class=”inline-code”>Fetched: 30/30</span> → <span class=”inline-code”>fetched 32 articles</span></li>
+              <li>Thấy <span class=”inline-code”>[2/4] converting HTML -> Markdown...</span> → <span class=”inline-code”>rendered 32 markdown files</span></li>
+              <li>File .md có dòng <span class=”inline-code”>Article URL: https://support.optisigns.com/...</span></li>
             </ul></div></div></div>
           </div>
         </div>
