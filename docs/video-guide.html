@@ -1,0 +1,560 @@
+<meta charset="utf-8">
+<title>Kịch bản quay video OptiBot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Trang hướng dẫn quay màn hình bài take-home OptiBot Mini-Clone: 8 cảnh theo thứ tự, mỗi cảnh có lệnh terminal copy được, lời dẫn bằng tiếng Việt, thời lượng và dấu hiệu thành công. Có checklist trước khi quay, bảng đối chiếu thang điểm 70+5 của đề bài, mẹo hậu kỳ và checklist trả bài qua email. Dùng để mở bên cạnh khi quay video submission.">
+<style>
+/* Design: production shot-list — slate header với REC dot, scene card đánh số
+   có rail timecode; light = giấy xanh lạnh, dark = studio than chì;
+   Archivo display + IBM Plex Sans body + IBM Plex Mono cho lệnh & timecode */
+:root {
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-2: #EDF1F6;
+  --fg: #12171D;
+  --fg-2: #55606D;
+  --line: #D9E0E8;
+  --accent: #D92D20;
+  --accent-soft: #FDECEA;
+  --ok: #067647;
+  --ok-soft: #E6F4EC;
+  --warn-soft: #FFF4E5;
+  --warn-fg: #8A4B00;
+  --code-bg: #11151A;
+  --code-fg: #E8EDF2;
+  --code-dim: #8B98A8;
+  --shadow: 0 1px 2px rgba(18,23,29,.06), 0 8px 24px rgba(18,23,29,.05);
+  --font-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1116;
+    --surface: #161A21;
+    --surface-2: #1D232B;
+    --fg: #E9EEF4;
+    --fg-2: #98A3B0;
+    --line: #2A323C;
+    --accent: #FF6459;
+    --accent-soft: #3A1B18;
+    --ok: #3ECF8E;
+    --ok-soft: #123528;
+    --warn-soft: #3A2A10;
+    --warn-fg: #F0B45A;
+    --code-bg: #0A0D11;
+    --code-fg: #E8EDF2;
+    --code-dim: #7E8A98;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1116;
+  --surface: #161A21;
+  --surface-2: #1D232B;
+  --fg: #E9EEF4;
+  --fg-2: #98A3B0;
+  --line: #2A323C;
+  --accent: #FF6459;
+  --accent-soft: #3A1B18;
+  --ok: #3ECF8E;
+  --ok-soft: #123528;
+  --warn-soft: #3A2A10;
+  --warn-fg: #F0B45A;
+  --code-bg: #0A0D11;
+  --code-fg: #E8EDF2;
+  --code-dim: #7E8A98;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--surface);
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.gut { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 920px; margin-inline: auto; }
+
+/* ── Slate header ─────────────────────────── */
+.slate {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.slate-in {
+  max-width: 920px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 10px;
+  flex-wrap: wrap;
+}
+.rec { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); }
+.rec-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
+.slate-chip { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--fg-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+
+/* ── Hero band ────────────────────────────── */
+.hero { background: var(--surface); border-bottom: 1px solid var(--line); }
+.hero-in { max-width: 920px; margin-inline: auto; padding-block: 40px 36px; display: flex; flex-direction: column; gap: 18px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 6vw, 46px); line-height: 1.08; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.lede { color: var(--fg-2); max-width: 62ch; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; color: var(--fg-2); min-width: 0; overflow-wrap: anywhere; }
+.chip.hot { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 500; }
+.chip code { font-family: inherit; }
+
+/* ── Sections ─────────────────────────────── */
+main { display: flex; flex-direction: column; gap: 40px; padding-block: 36px 64px; }
+section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(21px, 3.5vw, 26px); letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+h2 .no { font-family: var(--font-mono); font-size: .6em; font-weight: 500; color: var(--accent); vertical-align: .18em; margin-right: 8px; font-variant-numeric: tabular-nums; }
+.sec-note { color: var(--fg-2); margin: 0; max-width: 65ch; }
+
+/* ── Pipeline strip ───────────────────────── */
+.pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow); min-width: 0; }
+.pipe-node { font-family: var(--font-mono); font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; white-space: nowrap; }
+.pipe-node.final { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 500; }
+.pipe-arrow { color: var(--fg-2); font-family: var(--font-mono); font-size: 13px; }
+.pipe-fork { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-mono); font-size: 12.5px; color: var(--fg-2); }
+
+/* ── Checklist ────────────────────────────── */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.card-title { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin: 0; }
+.counter { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--fg-2); background: var(--surface-2); border-radius: 999px; padding: 2px 10px; }
+.checks { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.checks li { display: flex; gap: 10px; align-items: flex-start; }
+.checks input { margin-top: 5px; accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
+.checks label { cursor: pointer; min-width: 0; }
+.checks input:checked + label { color: var(--fg-2); text-decoration: line-through; text-decoration-color: var(--line); }
+.checks .sub { display: block; font-size: 13.5px; color: var(--fg-2); text-decoration: none; }
+
+/* ── Scene cards ──────────────────────────── */
+.scenes { display: flex; flex-direction: column; gap: 20px; }
+.scene { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); display: grid; grid-template-columns: 88px 1fr; overflow: hidden; min-width: 0; }
+.scene-rail { background: var(--surface-2); border-right: 1px solid var(--line); padding: 18px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.scene-num { font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.scene-tc, .scene-dur { font-family: var(--font-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
+.scene-dur { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.scene-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.scene-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.scene-title { font-family: var(--font-display); font-weight: 700; font-size: 19px; margin: 0; letter-spacing: -.01em; }
+.tag { font-family: var(--font-mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; border-radius: 4px; padding: 2px 8px; background: var(--surface-2); color: var(--fg-2); border: 1px solid var(--line); }
+.tag.star { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.rows { display: flex; flex-direction: column; gap: 12px; }
+.row { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: start; min-width: 0; }
+.row > .lbl { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); padding-top: 3px; }
+.row > .val { min-width: 0; }
+.row p { margin: 0; }
+.say { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; color: var(--fg); font-style: italic; }
+.verify { display: flex; flex-direction: column; gap: 6px; }
+.verify li { display: flex; gap: 8px; align-items: baseline; list-style: none; font-size: 14.5px; color: var(--fg-2); }
+.verify li::before { content: "✓"; color: var(--ok); font-weight: 700; flex: none; }
+.verify ul { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* ── Code blocks ──────────────────────────── */
+.code { position: relative; background: var(--code-bg); border-radius: 8px; margin-top: 8px; min-width: 0; }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; }
+.code code { font-family: var(--font-mono); font-size: 13px; line-height: 1.65; color: var(--code-fg); white-space: pre; }
+.code .cmt { color: var(--code-dim); }
+.copy { position: absolute; top: 8px; right: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--code-dim); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 5px; padding: 3px 9px; cursor: pointer; }
+.copy:hover { color: var(--code-fg); }
+.inline-code { font-family: var(--font-mono); font-size: .88em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; overflow-wrap: anywhere; }
+
+/* ── Callout ──────────────────────────────── */
+.callout { background: var(--warn-soft); color: var(--warn-fg); border-radius: 8px; padding: 12px 16px; font-size: 14.5px; display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+.callout strong { font-weight: 600; flex: none; }
+
+/* ── Table ────────────────────────────────── */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--fg-2); background: var(--surface-2); }
+tr:last-child td { border-bottom: 0; }
+td.pts { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+td.pts.hot { color: var(--accent); }
+tbody tr.total td { background: var(--surface-2); font-weight: 600; }
+
+/* ── Tips / lists ─────────────────────────── */
+.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; color: var(--fg-2); }
+.plain li { padding-left: 4px; }
+.plain li::marker { color: var(--accent); }
+
+/* ── Footer ───────────────────────────────── */
+footer { border-top: 1px solid var(--line); background: var(--surface); }
+.foot-in { max-width: 920px; margin-inline: auto; padding-block: 20px 32px; font-size: 13.5px; color: var(--fg-2); display: flex; flex-direction: column; gap: 6px; }
+.foot-in .mono { font-family: var(--font-mono); font-size: 12.5px; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .scene { grid-template-columns: 1fr; }
+  .scene-rail { flex-direction: row; justify-content: flex-start; gap: 12px; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; }
+  .scene-num { font-size: 22px; }
+  .row { grid-template-columns: 1fr; gap: 4px; }
+  .row > .lbl { padding-top: 0; }
+  .hero-in { padding-block: 28px 26px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy { transition: color .15s ease; }
+}
+</style>
+
+<header class="slate gut">
+  <div class="slate-in">
+    <span class="rec"><span class="rec-dot" aria-hidden="true"></span> OptiBot · shooting script</span>
+    <span class="slate-chip">8 cảnh · ~7:15</span>
+  </div>
+</header>
+
+<div class="hero gut">
+  <div class="hero-in">
+    <span class="eyebrow">Take-home · OptiSigns OptiBot Mini-Clone</span>
+    <h1>Kịch bản quay video</h1>
+    <p class="lede">Quay theo đúng thứ tự 8 cảnh này là phủ đủ mọi mục trong thang điểm 70 + 5 của đề bài. Mỗi cảnh có sẵn lệnh terminal (bấm copy), lời dẫn ngắn để đọc, và dấu hiệu thành công để đối chiếu ngay khi quay.</p>
+    <div class="chips">
+      <span class="chip hot">Deadline: CN 20/12 · 23:45 (GMT+7)</span>
+      <span class="chip">Runtime ~7:15</span>
+      <span class="chip">Pass bar 70 pts</span>
+      <span class="chip">github.com/nguyenluunhatminh02/support-knowledge-pipeline</span>
+    </div>
+  </div>
+</div>
+
+<main class="gut wrap">
+
+  <section>
+    <h2><span class="no">00</span>Tổng quan pipeline</h2>
+    <p class="sec-note">Một dòng dữ liệu đi qua các bước này — quay phần mở đầu nên trỏ nhanh vào chuỗi này trong README.</p>
+    <div class="pipeline">
+      <span class="pipe-node">Zendesk API</span><span class="pipe-arrow">→</span>
+      <span class="pipe-node">fetch_articles.py</span><span class="pipe-arrow">→</span>
+      <span class="pipe-node">Markdown · 32 file</span><span class="pipe-arrow">→</span>
+      <span class="pipe-node">delta sync · sha256</span><span class="pipe-arrow">→</span>
+      <span class="pipe-node final">Gemini File Search</span>
+      <span class="pipe-fork">
+        <span>↳ cron Railway · 0 0 * * * · re-scrape hằng ngày</span>
+        <span>↳ web UI · POST /api/ask · trả lời + citation</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">—</span>Trước khi quay</h2>
+    <p class="sec-note">Tick dần, trạng thái lưu ngay trên trang này. Quay khi nào cả 8 ô đều sáng.</p>
+    <div class="card">
+      <div class="card-head">
+        <p class="card-title">Pre-flight checklist</p>
+        <span class="counter" id="check-progress">0/8</span>
+      </div>
+      <ul class="checks">
+        <li><input type="checkbox" id="pf1" data-k="pf1"><label for="pf1">Domain web mở được, <span class="inline-code">curl .../api/health</span> trả <span class="inline-code">{"ok": true, ...}</span><span class="sub">Nếu 502 → port Generate Domain phải khớp port app (8080).</span></label></li>
+        <li><input type="checkbox" id="pf2" data-k="pf2"><label for="pf2">Chọn xong chế độ auth của web UI<span class="sub"><span class="inline-code">WEB_AUTH_DISABLED=1</span> (hỏi 1 lần) hoặc token đã lưu trong trình duyệt.</span></label></li>
+        <li><input type="checkbox" id="pf3" data-k="pf3"><label for="pf3">Service cron chạy lại sạch sau khi recreate<span class="sub">Log kết thúc bằng <span class="inline-code">SUMMARY: OK — 32/32 documents ACTIVE</span>.</span></label></li>
+        <li><input type="checkbox" id="pf4" data-k="pf4"><label for="pf4"><span class="inline-code">git status</span> sạch, không có file lạ trên màn hình</label></li>
+        <li><input type="checkbox" id="pf5" data-k="pf5"><label for="pf5"><span class="inline-code">pytest -q</span> → <strong>128 passed</strong> (chạy thử 1 lần trước khi quay)</label></li>
+        <li><input type="checkbox" id="pf6" data-k="pf6"><label for="pf6">Đóng tab thừa, tắt notification / Slack / Zoom popup</label></li>
+        <li><input type="checkbox" id="pf7" data-k="pf7"><label for="pf7">Terminal 2 tab sẵn: tab A tại repo, tab B gõ sẵn lệnh<span class="sub">Gõ lệnh trước, chỉ bấm Enter lúc quay cho mượt.</span></label></li>
+        <li><input type="checkbox" id="pf8" data-k="pf8"><label for="pf8">File <span class="inline-code">.env</span> có key nhưng <strong>không mở ra màn hình</strong><span class="sub">Lúc quay docker chỉ dùng biến shell, không bao giờ paste key.</span></label></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">01–08</span>Các cảnh quay</h2>
+    <p class="sec-note">Mỗi cảnh một lần quay riêng rồi ghép sau — không phải quay liền 7 phút. Cờ <span class="tag star">trọng tâm</span> là cảnh có điểm.</p>
+
+    <div class="scenes">
+
+      <!-- Scene 1 -->
+      <article class="scene">
+        <div class="scene-rail"><span class="scene-num">01</span><span class="scene-tc">0:00</span><span class="scene-dur">0:30</span></div>
+        <div class="scene-body">
+          <div class="scene-head"><h3 class="scene-title">Mở đầu & repo</h3><span class="tag">README · 10 pts</span></div>
+          <div class="rows">
+            <div class="row"><span class="lbl">Mở</span><div class="val"><p>Trình duyệt tại trang GitHub repo (README render sẵn).</p></div></div>
+            <div class="row"><span class="lbl">Làm</span><div class="val"><p>Cuộn README chậm, trỏ chuột vào 4 thứ: tên repo (đúng yêu cầu cryptic, không chứa “optisigns”), <span class="inline-code">requirements.txt</span>, <span class="inline-code">.env.sample</span> (không hardcode key), cấu trúc thư mục <span class="inline-code">app/ scripts/ web/</span>.</p></div></div>
+            <div class="row"><span class="lbl">Nói</span><div class="val"><p class="say">“Đây là bài take-home OptiBot Mini-Clone: pipeline Zendesk → Markdown → Gemini File Search, daily job deploy lên Railway, kèm chat UI.”</p></div></div>
+            <div class="row"><span class="lbl">Kiểm</span><div class="val"><div class="verify"><ul>
+              <li>README ≤ 1 trang, đủ 4 mục: setup / run locally / job logs / screenshot</li>
+              <li>Không có key nào trong file được mở</li>
+            </ul></div></div></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Scene 2 -->
+      <article class="scene">
+        <div class="scene-rail"><span class="scene-num">02</span><span class="scene-tc">0:30</span><span class="scene-dur">1:00</span></div>
+        <div class="scene-body">
+          <div class="scene-head"><h3 class="scene-title">Scrape → Markdown</h3><span class="tag">Scrape · 25 pts</span></div>
+          <div class="rows">
+            <div class="row"><span class="lbl">Mở</span><div class="val"><p>Terminal tab A (đang ở repo) + editor để mở <span class="inline-code">data/</span>.</p></div></div>
+            <div class="row"><span class="lbl">Làm</span><div class="val">
+              <div class="code"><button class="copy" type="button">copy</button><pre><code>python scripts/fetch_articles.py</code></pre></div>
+              <p style="margin-top:10px">Rồi mở <span class="inline-code">data/articles/articles.json</span> (JSON có title/url), kế tiếp mở một file <span class="inline-code">data/markdown/*.md</span> bất kỳ.</p>
+            </div></div>
+            <div class="row"><span class="lbl">Nói</span><div class="val"><p class="say">“Đề bài yêu cầu tối thiểu 30 bài — ở đây 32. Mỗi bài được chuyển sang Markdown sạch, giữ heading, link, code block, bỏ nav/ads. Frontmatter mang article_id và updated_at để sync về sau.”</p></div></div>
+            <div class="row"><span class="lbl">Kiểm</span><div class="val"><div class="verify"><ul>
+              <li>Terminal hiện <span class="inline-code">Fetched: 30/30</span> và <span class="inline-code">fetched 32 articles</span></li>
+              <li>File .md có dòng <span class="inline-code">Article URL: https://support.optisigns.com/...</span></li>
+            </ul></div></div></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Scene 3 -->
+      <article class="scene">
+        <div class="scene-rail"><span class="scene-num">03</span><span class="scene-tc">1:30</span><span class="scene-dur">1:00</span></div>
+        <div class="scene-body">
+          <div class="scene-head"><h3 class="scene-title">Upload vector store qua API</h3><span class="tag star">trọng tâm</span><span class="tag">20 pts</span></div>
+          <div class="rows">
+            <div class="row"><span class="lbl">Mở</span><div class="val"><p>Terminal tab A. (Không mở file <span class="inline-code">.env</span>.)</p></div></div>
+            <div class="row"><span class="lbl">Làm</span><div class="val">
+              <div class="code"><button class="copy" type="button">copy</button><pre><code>python main.py
+python main.py   <span class="cmt"># chạy lần 2 — chứng minh delta sync</span></code></pre></div>
+            </div></div>
+            <div class="row"><span class="lbl">Nói</span><div class="val"><p class="say">“Upload hoàn toàn qua API, không drag-and-drop theo yêu cầu bắt buộc. Chunking 400 token, overlap 50 — giải thích trong README. Chạy lại lần hai chỉ thấy skip: hash khớp thì không upload lại.”</p></div></div>
+            <div class="row"><span class="lbl">Kiểm</span><div class="val"><div class="verify"><ul>
+              <li><span class="inline-code">chunking: maxTokensPerChunk=400 maxOverlapTokens=50</span></li>
+              <li><span class="inline-code">EMBEDDED: files=... chunks~=...</span> và <span class="inline-code">SUMMARY: OK — 32/32 documents ACTIVE</span></li>
+              <li>Lần 2: <span class="inline-code">COUNTS: added=0 updated=0 skipped=32</span></li>
+            </ul></div></div></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Scene 4 -->
+      <article class="scene">
+        <div class="scene-rail"><span class="scene-num">04</span><span class="scene-tc">2:30</span><span class="scene-dur">1:00</span></div>
+        <div class="scene-body">
+          <div class="scene-head"><h3 class="scene-title">Sanity check có citations</h3><span class="tag">20 pts (liên quan)</span></div>
+          <div class="rows">
+            <div class="row"><span class="lbl">Mở</span><div class="val"><p>Web UI local (hoặc tab Google AI Studio đã test sẵn), kèm file <span class="inline-code">docs/screenshot.png</span> trong repo.</p></div></div>
+            <div class="row"><span class="lbl">Làm</span><div class="val">
+              <div class="code"><button class="copy" type="button">copy</button><pre><code>WEB_AUTH_DISABLED=1 .venv/bin/python web/server.py</code></pre></div>
+              <p style="margin-top:10px">Mở <span class="inline-code">http://localhost:8000</span>, bấm câu gợi ý <strong>“How do I add a YouTube video?”</strong>, chờ trả lời, rồi nhấp thử một link citation.</p>
+            </div></div>
+            <div class="row"><span class="lbl">Nói</span><div class="val"><p class="say">“Câu sanity check đúng theo đề bài, trả lời 5 bullet và trích citation Article URL — screenshot câu trả lời nằm trong README.”</p></div></div>
+            <div class="row"><span class="lbl">Kiểm</span><div class="val"><div class="verify"><ul>
+              <li>Citation có link <span class="inline-code">support.optisigns.com/hc/en-us/articles/360051014713-...</span>, nhấp mở được</li>
+              <li>Bonus 5 giây: hỏi “What is the weather in Hanoi today?” → bot từ chối đúng phạm vi</li>
+            </ul></div></div></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Scene 5 -->
+      <article class="scene">
+        <div class="scene-rail"><span class="scene-num">05</span><span class="scene-tc">3:30</span><span class="scene-dur">1:30</span></div>
+        <div class="scene-body">
+          <div class="scene-head"><h3 class="scene-title">Daily job trên Railway</h3><span class="tag star">trọng tâm</span><span class="tag">15 pts</span></div>
+          <div class="rows">
+            <div class="row"><span class="lbl">Mở</span><div class="val"><p>Railway → service cron → <strong>Settings</strong> (chuộn tới cron schedule), rồi tab <strong>Deploy Logs</strong> của lần chạy gần nhất. Kèm mở <span class="inline-code">logs/last_run.json</span> trong repo.</p></div></div>
+            <div class="row"><span class="lbl">Nói</span><div class="val"><p class="say">“Job chạy mỗi ngày một lần: re-scrape, phát hiện thay đổi bằng hash, chỉ upload phần delta, và log số added, updated, skipped. Artefact lần chạy cuối nằm ngay trong repo, link ở README.”</p></div></div>
+            <div class="row"><span class="lbl">Kiểm</span><div class="val"><div class="verify"><ul>
+              <li>Schedule hiện <span class="inline-code">0 0 * * *</span> (07:00 giờ Việt Nam)</li>
+              <li>Log có <span class="inline-code">========== DAILY KNOWLEDGE SYNC ==========</span></li>
+              <li>Cuối log: <span class="inline-code">COUNTS: added=0 updated=0 skipped=32</span> và <span class="inline-code">SUMMARY: OK — 32/32 documents ACTIVE</span></li>
+            </ul></div></div></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Scene 6 -->
+      <article class="scene">
+        <div class="scene-rail"><span class="scene-num">06</span><span class="scene-tc">5:00</span><span class="scene-dur">1:00</span></div>
+        <div class="scene-body">
+          <div class="scene-head"><h3 class="scene-title">Web UI public</h3><span class="tag">extra credit</span></div>
+          <div class="rows">
+            <div class="row"><span class="lbl">Mở</span><div class="val"><p>Domain Railway của service web.</p></div></div>
+            <div class="row"><span class="lbl">Làm</span><div class="val"><p>Bấm câu gợi ý YouTube → trả lời hiện ra kèm citation. Mở DevTools → Network, trỏ vào dòng <span class="inline-code">POST /api/ask → 200</span>.</p></div></div>
+            <div class="row"><span class="lbl">Nói</span><div class="val"><p class="say">“Server dùng thư viện chuẩn của Python, không thêm dependency. Có rate limit 10 request mỗi phút mỗi IP, và lỗi upstream trả về thông báo chung chứ không lộ chi tiết.”</p></div></div>
+            <div class="row"><span class="lbl">Kiểm</span><div class="val"><div class="verify"><ul>
+              <li><span class="inline-code">curl https://&lt;domain&gt;/api/health</span> trả <span class="inline-code">{"ok": true, "model": ...}</span></li>
+              <li>Câu trả lời không bị tràn layout trên cửa sổ hẹp</li>
+            </ul></div></div></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Scene 7 -->
+      <article class="scene">
+        <div class="scene-rail"><span class="scene-num">07</span><span class="scene-tc">6:00</span><span class="scene-dur">1:00</span></div>
+        <div class="scene-body">
+          <div class="scene-head"><h3 class="scene-title">Docker & tests</h3><span class="tag star">trọng tâm</span><span class="tag">+5 pts</span></div>
+          <div class="rows">
+            <div class="row"><span class="lbl">Mở</span><div class="val"><p>Terminal tab B (đã gõ sẵn).</p></div></div>
+            <div class="row"><span class="lbl">Làm</span><div class="val">
+              <div class="code"><button class="copy" type="button">copy</button><pre><code>docker build -t kb-sync .
+docker run --rm -e API_KEY="$GEMINI_API_KEY" kb-sync
+echo $?          <span class="cmt"># → 0</span>
+pytest -q         <span class="cmt"># → 128 passed</span></code></pre></div>
+            </div></div>
+            <div class="row"><span class="lbl">Nói</span><div class="val"><p class="say">“Docker image chạy một lần rồi thoát với mã 0, đúng như đề bài yêu cầu. Bộ test gồm 128 ca, đều pass.”</p></div></div>
+            <div class="row"><span class="lbl">Kiểm</span><div class="val"><div class="verify"><ul>
+              <li>Exit code 0, không có traceback trong output</li>
+              <li>pytest kết thúc <span class="inline-code">128 passed</span></li>
+            </ul></div></div></div>
+          </div>
+          <div class="callout"><strong>Không lộ key:</strong><span>Key Gemini chỉ nằm trong biến shell <span class="inline-code">$GEMINI_API_KEY</span> — tuyệt đối không mở file <span class="inline-code">.env</span> hay paste key ra màn hình lúc quay.</span></div>
+        </div>
+      </article>
+
+      <!-- Scene 8 -->
+      <article class="scene">
+        <div class="scene-rail"><span class="scene-num">08</span><span class="scene-tc">7:00</span><span class="scene-dur">0:15</span></div>
+        <div class="scene-body">
+          <div class="scene-head"><h3 class="scene-title">Kết & deliverables</h3></div>
+          <div class="rows">
+            <div class="row"><span class="lbl">Mở</span><div class="val"><p>Trang README trong repo.</p></div></div>
+            <div class="row"><span class="lbl">Nói</span><div class="val"><p class="say">“Đủ bốn deliverable: repo, Dockerfile chạy exit 0, README một trang, screenshot trả lời có citation — kèm daily job logs. Deadline 20 tháng 12.”</p></div></div>
+            <div class="row"><span class="lbl">Kiểm</span><div class="val"><div class="verify"><ul>
+              <li>Trỏ nhanh qua 4 mục README: setup / run locally / job logs / screenshot</li>
+            </ul></div></div></div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">—</span>Đối chiếu thang điểm</h2>
+    <p class="sec-note">Xem lại bảng này trước khi ghép video — nếu cảnh nào chưa có bằng chứng thì quay bù.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Cảnh</th><th>Bằng chứng trên màn hình</th><th>Mục điểm</th></tr></thead>
+        <tbody>
+          <tr><td class="pts">02</td><td>≥30 bài scrape, Markdown sạch, frontmatter</td><td>Scrape &amp; clean — 25</td></tr>
+          <tr><td class="pts">03, 04</td><td>API upload, log file/chunk, câu trả lời có citation</td><td>Vector-store upload — 20</td></tr>
+          <tr><td class="pts">05</td><td>Railway cron, log added/updated/skipped, artefact</td><td>Daily job &amp; logs — 15</td></tr>
+          <tr><td class="pts">01, 08</td><td>Repo gọn, README 1 trang, screenshot</td><td>README &amp; code clarity — 10</td></tr>
+          <tr><td class="pts">07</td><td><span class="inline-code">128 passed</span>, Docker exit 0</td><td>Bonus tests — +5</td></tr>
+          <tr class="total"><td class="pts">—</td><td>Pass bar</td><td class="pts hot">70 / 75</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">—</span>Mẹo quay & hậu kỳ</h2>
+    <div class="card">
+      <ul class="plain">
+        <li><strong>Quay từng cảnh riêng</strong>, không quay liền 7 phút — vấp chỉ retake cảnh đó.</li>
+        <li><strong>Lệnh gõ sẵn rồi Enter lúc quay</strong>: output dài thì cuộn chậm tay, đừng đọc thuộc.</li>
+        <li><strong>Tiếng Việt, thuật ngữ giữ tiếng Anh</strong> (scrape, delta sync, chunking, citation) — tự nhiên với ban tuyển dụng.</li>
+        <li>Đèn/ánh sáng đều, tắt con trỏ nháy của chat, thu âm rõ (tránh echo phòng).</li>
+        <li>Ghép video bằng bất kỳ tool nào; cắt phần chờ Gemini trả lời cho ngắn (giữ đoạn “Thinking…” vài giây là đủ thấy thật).</li>
+        <li>Upload <strong>YouTube unlisted</strong>, không public.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">—</span>Trả bài</h2>
+    <div class="card">
+      <div class="card-head">
+        <p class="card-title">Submission checklist</p>
+        <span class="counter" id="sub-progress">0/4</span>
+      </div>
+      <ul class="checks">
+        <li><input type="checkbox" id="sb1" data-k="sb1"><label for="sb1">Video đã upload YouTube unlisted, xem lại lần cuối từ đầu đến cuối</label></li>
+        <li><input type="checkbox" id="sb2" data-k="sb2"><label for="sb2">Link repo GitHub còn public, README render đúng</label></li>
+        <li><input type="checkbox" id="sb3" data-k="sb3"><label for="sb3">Reply trực tiếp email của Hazel Nguyen, kèm <strong>link video + link repo</strong></label></li>
+        <li><input type="checkbox" id="sb4" data-k="sb4"><label for="sb4">Gửi trước <strong>23:45 (GMT+7), Chủ nhật 20/12/2026</strong><span class="sub">Nhắc mình xác nhận deadline có ổn không trong email.</span></label></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="gut">
+  <div class="foot-in">
+    <span>Kịch bản quay · OptiBot Mini-Clone take-home · The Next Alpha 2027</span>
+    <span class="mono">github.com/nguyenluunhatminh02/support-knowledge-pipeline</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var KEY = "optibot-video-guide-v1";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type="checkbox"][data-k]'));
+  var counters = [
+    { el: document.getElementById("check-progress"), prefix: "pf" },
+    { el: document.getElementById("sub-progress"), prefix: "sb" }
+  ];
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function updateCounters() {
+    counters.forEach(function (c) {
+      if (!c.el) return;
+      var group = boxes.filter(function (b) { return b.id.indexOf(c.prefix) === 0; });
+      var done = group.filter(function (b) { return b.checked; }).length;
+      c.el.textContent = done + "/" + group.length;
+    });
+  }
+
+  boxes.forEach(function (b) {
+    if (state[b.dataset.k]) b.checked = true;
+    b.addEventListener("change", function () {
+      state[b.dataset.k] = b.checked;
+      save();
+      updateCounters();
+    });
+  });
+  updateCounters();
+
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var codeEl = btn.parentElement.querySelector("code");
+      if (!codeEl) return;
+      var text = codeEl.innerText;
+      function done() {
+        var old = btn.textContent;
+        btn.textContent = "đã copy";
+        setTimeout(function () { btn.textContent = old; }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+      } else {
+        fallback(text, done);
+      }
+    });
+  });
+  function fallback(text, cb) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); cb(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+})();
+</script>
