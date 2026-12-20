@@ -26,3 +26,6 @@ htmlcov/
 # Local scratch / temp
 *.tmp
 *.log.bak
+
+# Playwright MCP screenshots
+.playwright-mcp/

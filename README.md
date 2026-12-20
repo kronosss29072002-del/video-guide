@@ -42,7 +42,7 @@ The public API does **not** expose the actual chunk count per document, so the p
 ```bash
 cp .env.sample .env        # add your GEMINI_API_KEY from https://aistudio.google.com/apikey
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest -q   # 105 tests
+.venv/bin/python -m pytest -q   # 128 tests
 ```
 
 ## Run locally
@@ -101,4 +101,4 @@ Source HTML: [`docs/screenshot.html`](docs/screenshot.html) (regenerate with `sc
 
 ## Project layout
 
-`app/geministore/` (Gemini store, uploader, sync, retrieval), `app/processors/` (Markdown), `app/scraper/` (Zendesk + curated IDs), `scripts/`, `main.py` (daily job), `tests/` (105 tests, no network).
+`app/geministore/` (Gemini store, uploader, sync, retrieval), `app/processors/` (Markdown), `app/scraper/` (Zendesk + curated IDs), `scripts/`, `main.py` (daily job), `tests/` (128 tests, no network).
